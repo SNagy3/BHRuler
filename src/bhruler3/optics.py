@@ -7,7 +7,7 @@ from scipy.ndimage import gaussian_filter
 from .geometry import jets,landmarks,horizon,spin
 def critical_impact(model,u):
     return 3*math.sqrt(3)*landmarks(model,u)["shadow_norm"]
-def ray(model,u,b,observer=50.,rtol=1e-9):
+def ray(model,u,b,observer=50.,rtol=1e-9,max_step=.05):
     """Equatorial inward null ray in areal coordinates, E=1, L=b.
     Integrate inverse radius vs azimuth; stop at near-horizon cutoff or observer.
     A finite integration budget may return unresolved, never relabel it captured."""
@@ -29,7 +29,7 @@ def ray(model,u,b,observer=50.,rtol=1e-9):
     capture.terminal=True;capture.direction=1
     def escape(t,y):return y[0]-start
     escape.terminal=True;escape.direction=-1
-    sol=solve_ivp(rhs,(0,80),[start,math.sqrt(F(start))],events=[capture,escape],rtol=rtol,atol=rtol/100,max_step=.05)
+    sol=solve_ivp(rhs,(0,80),[start,math.sqrt(F(start))],events=[capture,escape],rtol=rtol,atol=rtol/100,max_step=max_step)
     status="captured" if len(sol.t_events[0]) else "escaped" if len(sol.t_events[1]) else "unresolved"
     residual=max(abs(q*q-F(x)) for x,q in zip(*sol.y))
     return dict(status=status,phi=sol.t,r=1/sol.y[0],residual=float(residual))
