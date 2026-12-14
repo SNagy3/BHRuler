@@ -18,7 +18,7 @@ def camera_constants(a,theta,r,alpha,beta):
     L=math.sqrt(G/S)*math.sin(theta)*nphi;E=lapse+omega*L
     Q=S*nth*nth+math.cos(theta)**2*(L*L/math.sin(theta)**2-a*a*E*E)
     return E,L,Q,math.copysign(1,nth)
-def trace(a,theta,alpha,beta,r=40.,rtol=1e-9):
+def trace(a,theta,alpha,beta,r=40.,rtol=1e-12):
     E,L,Q,sgn=camera_constants(a,theta,r,alpha,beta)
     R,T,_,_=potentials(r,theta,a,E,L,Q,0)
     if min(R,T)<-1e-8:raise ValueError("forbidden start")
@@ -31,7 +31,7 @@ def trace(a,theta,alpha,beta,r=40.,rtol=1e-9):
     def pole(t,y):return min(y[1]-.001,math.pi-.001-y[1])
     cap.terminal=esc.terminal=pole.terminal=True
     cap.direction=-1;esc.direction=1;pole.direction=-1
-    sol=solve_ivp(rhs,(0,20),[r,theta,-math.sqrt(max(0,R)),sgn*math.sqrt(max(0,T))],events=[cap,esc,pole],rtol=rtol,atol=rtol/100,max_step=.005)
+    sol=solve_ivp(rhs,(0,20),[r,theta,-math.sqrt(max(0,R)),sgn*math.sqrt(max(0,T))],events=[cap,esc,pole],method='DOP853',rtol=rtol,atol=rtol/100,max_step=.002)
     status="captured" if len(sol.t_events[0]) else "escaped" if len(sol.t_events[1]) else "unresolved"
     residual=max(max(abs(p*p-R)/(1+abs(R)),abs(q*q-T)/(1+abs(T))) for rr,th,p,q in sol.y.T for R,T,_,_ in [potentials(rr,th,a,E,L,Q,0)])
     return dict(status=status,residual=float(residual),r=sol.y[0],theta=sol.y[1])

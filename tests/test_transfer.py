@@ -16,3 +16,8 @@ def test_camera(inc):
     for b,expected in [(3,"captured"),(8,"escaped")]:
         x=trace(0,inc,b,.1)
         assert x["status"]==expected and x["residual"]<1e-5
+
+def test_emission_catalog():
+    import pandas as pd
+    d=pd.read_csv("data/sourced_emission_v1.csv")
+    assert len(d)==2 and (d.quantity=="emission_ring_diameter").all()
