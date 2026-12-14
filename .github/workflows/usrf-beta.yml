@@ -18,9 +18,11 @@ jobs:
       - run: python -m pytest -q
       - run: python -m bhruler3.beta_atlas --output beta-evidence
       - run: python -m bhruler3.transfer_atlas --output transfer-evidence
+      - run: python -m bhruler3.infall_atlas --output infall-evidence
       - uses: actions/upload-artifact@v4
         with:
           name: bhruler-beta-evidence
           path: |
             beta-evidence/
             transfer-evidence/
+            infall-evidence/
