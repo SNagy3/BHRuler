@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 from .geometry import CAPS,landmarks,kerr_isco,kerr_isco_independent,kerr_orbit,orbit,jets,deflection
 from .inverse import reconstruct
 from .catalog import audit
-from .astrophysics import hills_equatorial,bz,uncertainty
+from .astrophysics import hills_equatorial,bz,uncertainty,hills_inclined
 def run(out):
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
     rows=[dict(model=m,u=float(p),**landmarks(m,float(p))) for m,c in CAPS.items() for p in ([0.] if c==0 else np.linspace(0,.999*c,101))]
@@ -16,14 +16,15 @@ def run(out):
     k=pd.DataFrame([dict(a=a,isco=kerr_isco(a),independent=kerr_isco_independent(a),**kerr_orbit(kerr_isco(a),a),hills=hills_equatorial(a),bz=bz(1e9,a,1e33)) for a in np.linspace(-.999,.999,301)])
     k.to_csv(out/"kerr.csv",index=False)
     cat=audit("data/50_BH_Survey_V2_verified.csv");cat.to_csv(out/"catalog_audit.csv",index=False)
+    pd.DataFrame([dict(a=a,psi_deg=float(psi),**hills_inclined(a,np.deg2rad(psi))) for a in [-.99,-.9,-.5,0,.5,.9,.95,.99,.999] for psi in np.linspace(0,90,91)]).to_csv(out/"inclined_hills.csv",index=False)
     rng=np.random.default_rng(42);inv=[]
     for m,c in CAPS.items():
         p=.5*c;R=np.linspace(8,30,301)
         f=[orbit(m,x,p) for x in R];o=np.array([x["omega2"] for x in f]);q=np.array([x["radial2"] for x in f])
         A,B,*_=jets(m,R,p)
         for noise in [0.,.001,.01]:
+            oo=o*(1+noise*rng.normal(size=len(o)));qq=q*(1+noise*rng.normal(size=len(q)))
             for sm in [False,True]:
-                oo=o*(1+noise*rng.normal(size=len(o)));qq=q*(1+noise*rng.normal(size=len(q)))
                 # Scale smoothing to observed absolute derivative noise.
                 budget=float(np.sum((2*R*o*noise)**2)) if sm else 0.
                 aa,bb=reconstruct(R,oo,qq,float(A[-1]),budget)

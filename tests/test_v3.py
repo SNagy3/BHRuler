@@ -31,3 +31,12 @@ def test_catalog():
     a=audit("data/50_BH_Survey_V2_verified.csv")
     assert len(a)==49 and a.spin_a.isna().sum()==9
     assert a.ratio_relative_error.max()<4e-5
+
+@pytest.mark.parametrize("a",[-.999,-.9,0,.9,.999])
+def test_inclined(a):
+    from bhruler3.astrophysics import hills_inclined
+    assert hills_inclined(a,math.pi/2)["hills_msun"]==pytest.approx(hills_equatorial(a),rel=1e-10)
+    assert hills_inclined(0,.3)["hills_msun"]==pytest.approx(hills_equatorial(0))
+def test_high_spin_inclination():
+    from bhruler3.astrophysics import hills_inclined
+    assert hills_inclined(.999,math.radians(60))["hills_msun"]>hills_equatorial(.999)
