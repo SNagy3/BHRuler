@@ -8,6 +8,7 @@ import matplotlib.pyplot as plt
 from .geometry import CAPS,landmarks,kerr_isco,kerr_isco_independent,kerr_orbit,orbit,jets,deflection
 from .inverse import reconstruct
 from .catalog import audit
+from .evidence import scenarios
 from .astrophysics import hills_equatorial,bz,uncertainty,hills_inclined
 def run(out):
     out=Path(out);out.mkdir(parents=True,exist_ok=True)
@@ -16,6 +17,7 @@ def run(out):
     k=pd.DataFrame([dict(a=a,isco=kerr_isco(a),independent=kerr_isco_independent(a),**kerr_orbit(kerr_isco(a),a),hills=hills_equatorial(a),bz=bz(1e9,a,1e33)) for a in np.linspace(-.999,.999,301)])
     k.to_csv(out/"kerr.csv",index=False)
     cat=audit("data/50_BH_Survey_V2_verified.csv");cat.to_csv(out/"catalog_audit.csv",index=False)
+    sourced=scenarios("data/sourced_mass_estimates_v1.csv");sourced.to_csv(out/"sourced_mass_estimates.csv",index=False)
     pd.DataFrame([dict(a=a,psi_deg=float(psi),**hills_inclined(a,np.deg2rad(psi))) for a in [-.99,-.9,-.5,0,.5,.9,.95,.99,.999] for psi in np.linspace(0,90,91)]).to_csv(out/"inclined_hills.csv",index=False)
     rng=np.random.default_rng(42);inv=[]
     for m,c in CAPS.items():
@@ -33,7 +35,7 @@ def run(out):
     pd.DataFrame([dict(model=m,u=.5*c,turn=x,angle=deflection(m,.5*c,x)) for m,c in CAPS.items() for x in [5.,10.,100.]]).to_csv(out/"lensing.csv",index=False)
     (out/"uncertainty.json").write_text(json.dumps(uncertainty([np.log(21.2),.9],[[.02,0],[0,.0025]]),indent=2))
     fig,ax=plt.subplots();ax.plot(k.a,k.isco);ax.set(xlabel="signed spin",ylabel="ISCO / M");fig.tight_layout();fig.savefig(out/"kerr.png");plt.close(fig)
-    report=dict(commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),static_rows=len(atlas),kerr_rows=len(k),max_kerr_root_error=float(abs(k.isco-k.independent).max()),catalog_rows=len(cat),placeholder_rows=int(cat.spin_a.isna().sum()),inverse_cases=len(inv),max_noiseless_B_error=float(inv[inv.noise==0].B_error.max()),scope="computed geometry; legacy catalog not source verified")
+    report=dict(commit=subprocess.check_output(["git","rev-parse","HEAD"],text=True).strip(),static_rows=len(atlas),kerr_rows=len(k),max_kerr_root_error=float(abs(k.isco-k.independent).max()),catalog_rows=len(cat),sourced_mass_rows=len(sourced),placeholder_rows=int(cat.spin_a.isna().sum()),inverse_cases=len(inv),max_noiseless_B_error=float(inv[inv.noise==0].B_error.max()),scope="computed geometry; legacy catalog not source verified")
     (out/"report.json").write_text(json.dumps(report,indent=2))
     (out/"sha256.txt").write_text("\n".join(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}" for p in sorted(out.iterdir()) if p.is_file() and p.name!="sha256.txt")+"\n")
     print(json.dumps(report))
