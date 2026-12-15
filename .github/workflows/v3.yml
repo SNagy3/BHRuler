@@ -1,0 +1,25 @@
+name: BHRuler v3 validation
+on:
+  push:
+    branches: ['research/v3-foundations']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -e '.[dev,ui]'
+      - run: python -m pytest -q
+      - run: python -m bhruler3.rebuild --output bhr3
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bhruler-v3-evidence
+          path: bhr3/

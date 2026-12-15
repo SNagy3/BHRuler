@@ -1,0 +1,11 @@
+object,mass_msun,error_minus,error_plus,interval_note,method,year,source,systematic_msun,spin_a,spin_status
+A0620-00,6.61,0.25,0.25,reported uncertainty,binary optical modeling,2010,https://doi.org/10.1088/0004-637X/710/2/1127,,,not assessed
+Cygnus X-1,21.2,2.2,2.2,reported uncertainty,radio astrometry and optical modeling,2021,https://doi.org/10.1126/science.abb3363,,,not assessed
+LMC X-1,10.91,1.41,1.41,reported uncertainty,binary dynamical modeling,2009,https://dspace.mit.edu/entities/publication/75ce9dfb-00db-4cf1-be4c-d6e88e1ab195,,,not assessed
+Gaia BH1,9.62,0.18,0.18,reported uncertainty,astrometry and radial velocities,2023,https://doi.org/10.1093/mnras/stac3140,,,not assessed
+Gaia BH2,8.9,0.3,0.3,reported uncertainty,astrometry and radial velocities; very likely BH,2023,https://doi.org/10.1093/mnras/stad799,,,not assessed
+Gaia BH3,32.70,0.82,0.82,reported uncertainty,astrometric binary solution,2024,https://arxiv.org/abs/2404.10486,,,not assessed
+Sgr A*,4297000,12000,12000,statistical; approximate systematic separate,stellar orbits,2022,https://doi.org/10.1051/0004-6361/202142465,40000,,not assessed
+M87*,6500000000,200000000,200000000,statistical; systematic separate,EHT model-dependent angular scale and distance,2019,https://doi.org/10.3847/2041-8213/ab1141,700000000,,not assessed
+NGC 1277,4900000000,1600000000,1600000000,1 sigma,stellar dynamical models,2016,https://simbad.idia.ac.za/simbad/sim-ref?bibcode=2016ApJ...817....2W,,,not assessed
+GW150914 remnant,62.3,3.1,3.7,reported GWOSC interval,gravitational-wave model inference; source frame,2016,https://gwosc.org/events/GW150914/,,,not assessed
